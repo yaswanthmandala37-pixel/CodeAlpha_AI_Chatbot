@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CodeAlpha AI Chatbot</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#eef3f8;
+    color:#222;
+}
+
+/* HEADER */
+
+header{
+    background:linear-gradient(135deg,#1565c0,#4527a0);
+    color:white;
+    padding:25px;
+    text-align:center;
+}
+
+header h1{
+    font-size:30px;
+    margin-bottom:8px;
+}
+
+header p{
+    opacity:.9;
+}
+
+/* NAVIGATION */
+
+nav{
+    background:white;
+    padding:12px;
+    text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+nav button{
+    border:none;
+    background:transparent;
+    padding:10px 18px;
+    cursor:pointer;
+    font-weight:bold;
+    color:#1565c0;
+}
+
+nav button:hover{
+    background:#e3f2fd;
+    border-radius:6px;
+}
+
+/* MAIN */
+
+.container{
+    width:94%;
+    max-width:1200px;
+    margin:25px auto;
+}
+
+.chat-layout{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    gap:20px;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+    height:fit-content;
+}
+
+.sidebar h2{
+    color:#1565c0;
+    margin-bottom:18px;
+}
+
+.quick-question{
+    width:100%;
+    text-align:left;
+    padding:11px;
+    margin-bottom:10px;
+    border:1px solid #ddd;
+    background:#f8fbff;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.quick-question:hover{
+    background:#e3f2fd;
+    border-color:#1565c0;
+}
+
+.clear-btn{
+    width:100%;
+    margin-top:15px;
+    padding:11px;
+    background:#d32f2f;
+    color:white;
+    border:none;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+/* CHAT */
+
+.chat-container{
+    background:white;
+    border-radius:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    height:650px;
+}
+
+.chat-header{
+    background:#1565c0;
+    color:white;
+    padding:18px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.bot-icon{
+    width:45px;
+    height:45px;
+    background:white;
+    color:#1565c0;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+}
+
+.chat-header h2{
+    font-size:19px;
+}
+
+.online{
+    font-size:12px;
+    color:#c8e6c9;
+}
+
+/* MESSAGES */
+
+.messages{
+    flex:1;
+    padding:20px;
+    overflow-y:auto;
+    background:#f7f9fc;
+}
+
+.message{
+    display:flex;
+    margin-bottom:18px;
+}
+
+.message.user{
+    justify-content:flex-end;
+}
+
+.bubble{
+    max-width:75%;
+    padding:13px 16px;
+    border-radius:15px;
+    line-height:1.5;
+    position:relative;
+}
+
+.bot .bubble{
+    background:white;
+    border:1px solid #e0e0e0;
+    border-bottom-left-radius:4px;
+}
+
+.user .bubble{
+    background:#1565c0;
+    color:white;
+    border-bottom-right-radius:4px;
+}
+
+.message-time{
+    font-size:10px;
+    opacity:.6;
+    margin-top:5px;
+}
+
+/* TYPING */
+
+.typing{
+    display:none;
+    padding:10px 20px;
+    background:#f7f9fc;
+}
+
+.typing span{
+    display:inline-block;
+    width:7px;
+    height:7px;
+    background:#777;
+    border-radius:50%;
+    margin:2px;
+    animation:bounce 1s infinite;
+}
+
+.typing span:nth-child(2){
+    animation-delay:.2s;
+}
+
+.typing span:nth-child(3){
+    animation-delay:.4s;
+}
+
+@keyframes bounce{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(-5px);
+    }
+}
+
+/* INPUT */
+
+.input-area{
+    padding:15px;
+    border-top:1px solid #ddd;
+    background:white;
+}
+
+.input-row{
+    display:flex;
+    gap:8px;
+}
+
+.input-row input{
+    flex:1;
+    padding:13px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    outline:none;
+}
+
+.input-row input:focus{
+    border-color:#1565c0;
+}
+
+.icon-btn,
+.send-btn{
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.icon-btn{
+    width:45px;
+    background:#eceff1;
+    font-size:18px;
+}
+
+.send-btn{
+    width:80px;
+    background:#1565c0;
+    color:white;
+    font-weight:bold;
+}
+
+.send-btn:hover{
+    background:#0d47a1;
+}
+
+/* FEATURES */
+
+.features{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin-top:25px;
+}
+
+.feature{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+
+.feature-icon{
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.feature h3{
+    color:#1565c0;
+    margin-bottom:7px;
+}
+
+/* FOOTER */
+
+footer{
+    background:#0d47a1;
+    color:white;
+    text-align:center;
+    padding:25px;
+    margin-top:35px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px){
+
+    .chat-layout{
+        grid-template-columns:1fr;
+    }
+
+    .sidebar{
+        order:2;
+    }
+
+    .chat-container{
+        height:600px;
+    }
+
+    .features{
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:550px){
+
+    header h1{
+        font-size:23px;
+    }
+
+    .container{
+        width:97%;
+    }
+
+    .bubble{
+        max-width:88%;
+    }
+
+    .features{
+        grid-template-columns:1fr;
+    }
+
+    .send-btn{
+        width:60px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+
+<!-- HEADER -->
+
+<header>
+
+<h1>🤖 CodeAlpha AI Chatbot</h1>
+
+<p>AI-Powered Assistant for Instant User Support</p>
+
+</header>
+
+
+<!-- NAVIGATION -->
+
+<nav>
+
+<button onclick="scrollToChat()">
+💬 Chat
+</button>
+
+<button onclick="showAbout()">
+ℹ️ About
+</button>
+
+</nav>
+
+
+
+<div class="container">
+
+
+<div class="chat-layout">
+
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<h2>💡 Quick Questions</h2>
+
+
+<button
+class="quick-question"
+onclick="quickQuestion('What is Artificial Intelligence?')">
+
+🤖 What is AI?
+
+</button>
+
+
+<button
+class="quick-question"
+onclick="quickQuestion('What is cloud computing?')">
+
+☁️ What is Cloud Computing?
+
+</button>
+
+
+<button
+class="quick-question"
+onclick="quickQuestion('What is Python?')">
+
+🐍 What is Python?
+
+</button>
+
+
+<button
+class="quick-question"
+onclick="quickQuestion('What is machine learning?')">
+
+🧠 What is Machine Learning?
+
+</button>
+
+
+<button
+class="quick-question"
+onclick="quickQuestion('What is HTML?')">
+
+🌐 What is HTML?
+
+</button>
+
+
+<button
+class="quick-question"
+onclick="quickQuestion('How can I contact support?')">
+
+📞 Contact Support
+
+</button>
+
+
+<button
+class="quick-question"
+onclick="quickQuestion('What are your services?')">
+
+🛠️ Our Services
+
+</button>
+
+
+<button
+class="clear-btn"
+onclick="clearChat()">
+
+🗑️ Clear Chat
+
+</button>
+
+</div>
+
+
+
+<!-- CHAT -->
+
+<div class="chat-container" id="chat">
+
+
+<div class="chat-header">
+
+<div class="bot-icon">
+🤖
+</div>
+
+<div>
+
+<h2>AI Assistant</h2>
+
+<div class="online">
+● Online & Ready to Help
+</div>
+
+</div>
+
+</div>
+
+
+<!-- MESSAGES -->
+
+<div
+class="messages"
+id="messages">
+
+</div>
+
+
+<!-- TYPING -->
+
+<div
+class="typing"
+id="typing">
+
+AI is typing
+
+<span></span>
+<span></span>
+<span></span>
+
+</div>
+
+
+<!-- INPUT -->
+
+<div class="input-area">
+
+<div class="input-row">
+
+<button
+class="icon-btn"
+onclick="startVoice()"
+title="Voice Input">
+
+🎤
+
+</button>
+
+
+<input
+type="text"
+id="userInput"
+placeholder="Type your message..."
+autocomplete="off"
+>
+
+
+<button
+class="send-btn"
+onclick="sendMessage()">
+
+Send
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- FEATURES -->
+
+<div class="features">
+
+<div class="feature">
+
+<div class="feature-icon">
+⚡
+</div>
+
+<h3>Instant Response</h3>
+
+<p>
+Get quick answers to common questions.
+</p>
+
+</div>
+
+
+<div class="feature">
+
+<div class="feature-icon">
+🧠
+</div>
+
+<h3>Smart Assistant</h3>
+
+<p>
+Understands different types of user queries.
+</p>
+
+</div>
+
+
+<div class="feature">
+
+<div class="feature-icon">
+🎤
+</div>
+
+<h3>Voice Input</h3>
+
+<p>
+Ask questions using your microphone.
+</p>
+
+</div>
+
+
+<div class="feature">
+
+<div class="feature-icon">
+🔊
+</div>
+
+<h3>Voice Response</h3>
+
+<p>
+Listen to chatbot responses.
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- FOOTER -->
+
+<footer>
+
+<p>
+🤖 CodeAlpha AI Chatbot
+</p>
+
+<p>
+Cloud Computing Internship - Task 4
+</p>
+
+<p>
+AI Powered Customer Support System
+</p>
+
+</footer>
+
+
+
+<script>
+
+/* =====================================
+   CHAT STORAGE
+===================================== */
+
+let chatHistory =
+JSON.parse(
+localStorage.getItem("chatHistory")
+) || [];
+
+
+
+/* =====================================
+   RESPONSE DATABASE
+===================================== */
+
+const responses = {
+
+hello:
+"Hello! 👋 Welcome to the AI Assistant. How can I help you today?",
+
+hi:
+"Hi there! 😊 Ask me anything and I will try to help you.",
+
+hey:
+"Hey! 👋 Nice to meet you. What would you like to know?",
+
+
+ai:
+"Artificial Intelligence (AI) is a technology that enables computers to perform tasks that normally require human intelligence, such as learning, reasoning, understanding language and recognizing images.",
+
+
+artificial:
+"Artificial Intelligence allows machines to simulate human intelligence. Examples include chatbots, recommendation systems, computer vision and voice assistants.",
+
+
+cloud:
+"Cloud computing provides computing resources such as servers, storage, databases and applications over the internet. Examples include AWS, Microsoft Azure and Google Cloud.",
+
+
+python:
+"Python is a high-level programming language known for its simple syntax. It is widely used in web development, AI, machine learning, automation and data science.",
+
+
+machine:
+"Machine Learning is a branch of AI where computers learn patterns from data and use those patterns to make predictions or decisions.",
+
+
+html:
+"HTML stands for HyperText Markup Language. It is used to create the structure of web pages.",
+
+
+css:
+"CSS stands for Cascading Style Sheets. It is used to control the design, layout, colors and appearance of web pages.",
+
+
+javascript:
+"JavaScript is a programming language used to make websites interactive and dynamic.",
+
+
+fastapi:
+"FastAPI is a modern Python framework for building high-performance APIs and web applications.",
+
+
+chatbot:
+"A chatbot is a software application that communicates with users through text or voice. Chatbots can use predefined rules, retrieval systems or generative AI models.",
+
+
+service:
+"We provide AI chatbot development, web development, cloud solutions, automation and software development services.",
+
+
+support:
+"You can contact customer support through email, phone or the support form provided by the organization.",
+
+
+thanks:
+"You're welcome! 😊 I'm happy to help.",
+
+
+thank:
+"You're welcome! 😊 Let me know if you need anything else.",
+
+
+bye:
+"Goodbye! 👋 Have a great day!",
+
+
+help:
+"Sure! You can ask me about AI, Python, cloud computing, web development, machine learning or our services."
+
+};
+
+
+
+/* =====================================
+   GET RESPONSE
+===================================== */
+
+function getResponse(question){
+
+const text =
+question
+.toLowerCase()
+.trim();
+
+
+/* EXACT / KEYWORD CHECK */
+
+if(
+text.includes("hello") ||
+text.includes("hi ") ||
+text === "hi" ||
+text.includes("hey")
+){
+
+return responses.hello;
+
+}
+
+
+if(
+text.includes("what is ai") ||
+text.includes("artificial intelligence")
+){
+
+return responses.ai;
+
+}
+
+
+if(
+text.includes("cloud computing") ||
+text.includes("cloud")
+){
+
+return responses.cloud;
+
+}
+
+
+if(
+text.includes("python")
+){
+
+return responses.python;
+
+}
+
+
+if(
+text.includes("machine learning") ||
+text.includes("machine")
+){
+
+return responses.machine;
+
+}
+
+
+if(
+text.includes("html")
+){
+
+return responses.html;
+
+}
+
+
+if(
+text.includes("css")
+){
+
+return responses.css;
+
+}
+
+
+if(
+text.includes("javascript")
+){
+
+return responses.javascript;
+
+}
+
+
+if(
+text.includes("fastapi")
+){
+
+return responses.fastapi;
+
+}
+
+
+if(
+text.includes("chatbot")
+){
+
+return responses.chatbot;
+
+}
+
+
+if(
+text.includes("service") ||
+text.includes("services")
+){
+
+return responses.service;
+
+}
+
+
+if(
+text.includes("support") ||
+text.includes("contact")
+){
+
+return responses.support;
+
+}
+
+
+if(
+text.includes("thank")
+){
+
+return responses.thanks;
+
+}
+
+
+if(
+text.includes("bye")
+){
+
+return responses.bye;
+
+}
+
+
+if(
+text.includes("help")
+){
+
+return responses.help;
+
+}
+
+
+/* DEFAULT RESPONSE */
+
+return `
+I'm sorry, I don't have a predefined answer for that yet. 🤔
+
+Try asking me about:
+
+• Artificial Intelligence
+• Machine Learning
+• Python
+• Cloud Computing
+• HTML
+• CSS
+• JavaScript
+• FastAPI
+• Chatbots
+• Our Services
+`;
+
+}
+
+
+
+/* =====================================
+   SEND MESSAGE
+===================================== */
+
+function sendMessage(){
+
+const input =
+document.getElementById("userInput");
+
+const text =
+input.value.trim();
+
+
+if(!text){
+
+return;
+
+}
+
+
+addMessage(
+text,
+"user"
+);
+
+
+input.value="";
+
+
+showTyping();
+
+
+setTimeout(()=>{
+
+hideTyping();
+
+
+const response =
+getResponse(text);
+
+
+addMessage(
+response,
+"bot"
+);
+
+
+},700);
+
+}
+
+
+
+/* =====================================
+   ADD MESSAGE
+===================================== */
+
+function addMessage(text,type){
+
+const messages =
+document.getElementById("messages");
+
+
+const message =
+document.createElement("div");
+
+message.className =
+"message " + type;
+
+
+const bubble =
+document.createElement("div");
+
+bubble.className="bubble";
+
+
+/*
+   Convert new lines
+*/
+
+bubble.innerHTML =
+formatText(text);
+
+
+const time =
+document.createElement("div");
+
+time.className="message-time";
+
+time.textContent =
+new Date()
+.toLocaleTimeString(
+[],
+{
+hour:"2-digit",
+minute:"2-digit"
+}
+);
+
+
+bubble.appendChild(time);
+
+
+message.appendChild(bubble);
+
+messages.appendChild(message);
+
+
+messages.scrollTop =
+messages.scrollHeight;
+
+
+/* SAVE */
+
+chatHistory.push({
+
+text:text,
+
+type:type,
+
+time:new Date().toISOString()
+
+});
+
+
+localStorage.setItem(
+"chatHistory",
+JSON.stringify(chatHistory)
+);
+
+}
+
+
+
+/* =====================================
+   FORMAT TEXT
+===================================== */
+
+function formatText(text){
+
+const div =
+document.createElement("div");
+
+div.textContent=text;
+
+return div.innerHTML
+.replace(/\n/g,"<br>");
+
+}
+
+
+
+/* =====================================
+   TYPING
+===================================== */
+
+function showTyping(){
+
+document.getElementById(
+"typing"
+).style.display="block";
+
+}
+
+
+function hideTyping(){
+
+document.getElementById(
+"typing"
+).style.display="none";
+
+}
+
+
+
+/* =====================================
+   QUICK QUESTION
+===================================== */
+
+function quickQuestion(question){
+
+document.getElementById(
+"userInput"
+).value=question;
+
+sendMessage();
+
+}
+
+
+
+/* =====================================
+   CLEAR CHAT
+===================================== */
+
+function clearChat(){
+
+const confirmClear =
+confirm(
+"Are you sure you want to clear the chat?"
+);
+
+
+if(!confirmClear){
+
+return;
+
+}
+
+
+chatHistory=[];
+
+
+localStorage.removeItem(
+"chatHistory"
+);
+
+
+document.getElementById(
+"messages"
+).innerHTML="";
+
+
+welcomeMessage();
+
+}
+
+
+
+/* =====================================
+   WELCOME
+===================================== */
+
+function welcomeMessage(){
+
+addMessage(
+
+"Hello! 👋 I'm your AI Assistant.\n\n" +
+
+"I can answer questions about AI, " +
+
+"Python, Cloud Computing, Machine Learning, " +
+
+"Web Development and more.\n\n" +
+
+"How can I help you today?",
+
+"bot"
+
+);
+
+}
+
+
+
+/* =====================================
+   LOAD HISTORY
+===================================== */
+
+function loadHistory(){
+
+if(chatHistory.length===0){
+
+welcomeMessage();
+
+return;
+
+}
+
+
+chatHistory.forEach(item=>{
+
+const messages =
+document.getElementById("messages");
+
+
+const message =
+document.createElement("div");
+
+message.className =
+"message " + item.type;
+
+
+const bubble =
+document.createElement("div");
+
+bubble.className="bubble";
+
+bubble.innerHTML =
+formatText(item.text);
+
+
+const time =
+document.createElement("div");
+
+time.className="message-time";
+
+time.textContent =
+new Date(item.time)
+.toLocaleTimeString(
+[],
+{
+hour:"2-digit",
+minute:"2-digit"
+}
+);
+
+
+bubble.appendChild(time);
+
+message.appendChild(bubble);
+
+messages.appendChild(message);
+
+});
+
+
+document.getElementById(
+"messages"
+).scrollTop =
+document.getElementById(
+"messages"
+).scrollHeight;
+
+}
+
+
+
+/* =====================================
+   ENTER KEY
+===================================== */
+
+document
+.getElementById("userInput")
+.addEventListener(
+"keydown",
+function(event){
+
+if(event.key==="Enter"){
+
+sendMessage();
+
+}
+
+});
+
+
+
+/* =====================================
+   VOICE INPUT
+===================================== */
+
+function startVoice(){
+
+if(
+!("webkitSpeechRecognition"
+in window)
+){
+
+alert(
+"Voice recognition is not supported in this browser. Please use Google Chrome."
+);
+
+return;
+
+}
+
+
+const recognition =
+new webkitSpeechRecognition();
+
+
+recognition.lang="en-US";
+
+recognition.interimResults=false;
+
+recognition.continuous=false;
+
+
+recognition.start();
+
+
+recognition.onstart=function(){
+
+document.getElementById(
+"userInput"
+).placeholder=
+"🎤 Listening...";
+
+};
+
+
+recognition.onresult=function(event){
+
+const transcript =
+event.results[0][0].transcript;
+
+
+document.getElementById(
+"userInput"
+).value=transcript;
+
+
+document.getElementById(
+"userInput"
+).placeholder=
+"Type your message...";
+
+
+sendMessage();
+
+};
+
+
+recognition.onerror=function(){
+
+document.getElementById(
+"userInput"
+).placeholder=
+"Type your message...";
+
+};
+
+}
+
+
+
+/* =====================================
+   TEXT TO SPEECH
+===================================== */
+
+document.addEventListener(
+"dblclick",
+function(event){
+
+if(
+event.target.classList.contains(
+"bubble"
+)
+){
+
+const text =
+event.target.innerText;
+
+if(
+"speechSynthesis"
+in window
+){
+
+const speech =
+new SpeechSynthesisUtterance(text);
+
+speech.lang="en-US";
+
+speechSynthesis.speak(speech);
+
+}
+
+}
+
+});
+
+
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+function scrollToChat(){
+
+document.getElementById(
+"chat"
+).scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+
+function showAbout(){
+
+alert(
+
+"🤖 CodeAlpha AI Chatbot\n\n" +
+
+"This project demonstrates an AI-powered " +
+
+"chatbot interface with predefined response " +
+
+"patterns, instant responses, chat history, " +
+
+"voice input and responsive design.\n\n" +
+
+"Technology: HTML, CSS and JavaScript."
+
+);
+
+}
+
+
+
+/* =====================================
+   INITIALIZE
+===================================== */
+
+loadHistory();
+
+</script>
+
+</body>
+</html>
